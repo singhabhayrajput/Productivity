@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pipeline">
+<meta name="theme-color" content="#09090b">
+<title>Pipeline — 6-Month SDE Prep</title>
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiUGlwZWxpbmUiLCJzaG9ydF9uYW1lIjoiUGlwZWxpbmUiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzA5MDkwYiIsInRoZW1lX2NvbG9yIjoiIzA5MDkwYiJ9">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2309090b'/><text y='68' x='50' text-anchor='middle' font-size='52'>⚡</text></svg>">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{background:#09090b;color:#e4e4e7;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}
+  #root{height:100%;overflow:hidden;display:flex;flex-direction:column}
+  .container{max-width:480px;margin:0 auto;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden}
+  
+  /* Header */
+  .hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px;flex-shrink:0}
+  .hdr-left{display:flex;align-items:center;gap:8px}
+  .hdr-right{display:flex;align-items:center;gap:12px;font-size:12px;color:#666}
+  .streak-fire{color:#F59E0B;animation:pulse 2s infinite}
+  
+  /* Progress bar */
+  .prog-wrap{padding:0 16px 8px;flex-shrink:0}
+  .prog-bar{height:3px;background:#1c1c20;border-radius:2px;overflow:hidden}
+  .prog-fill{height:100%;border-radius:2px;transition:width .5s}
+  .prog-info{display:flex;justify-content:space-between;margin-top:4px;font-size:10px;color:#444}
+  
+  /* Tabs */
+  .tabs{display:flex;border-bottom:1px solid #1c1c20;padding:0 8px;flex-shrink:0}
+  .tab{padding:10px 0;flex:1;border:none;background:transparent;color:#555;font-size:11px;font-weight:600;letter-spacing:.8px;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;font-family:inherit}
+  .tab.active{color:#fff;border-bottom-color:#fff}
+  
+  /* Content */
+  .content{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 12px 24px;-webkit-overflow-scrolling:touch}
+  
+  /* Cards */
+  .card{background:#111113;border:1px solid #1c1c20;border-radius:14px;padding:18px;margin-bottom:12px}
+  
+  /* Buttons */
+  .btn{padding:12px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;width:100%}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:#2563eb;color:#fff}
+  .btn-secondary{background:#1c1c20;border:1px solid #2a2a30;color:#ddd}
+  .btn-success{background:#10B98122;border:1px solid #10B98144;color:#10B981}
+  .btn-sm{padding:10px 14px;font-size:12px;width:auto}
+  
+  /* Chat */
+  .chat-wrap{display:flex;flex-direction:column;height:100%}
+  .chat-msgs{flex:1;overflow-y:auto;padding:8px 0;-webkit-overflow-scrolling:touch}
+  .msg-row{display:flex;margin-bottom:10px}
+  .msg-row.user{justify-content:flex-end}
+  .msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.55;word-wrap:break-word;white-space:pre-wrap}
+  .msg-user{background:#2563eb;color:#fff;border-bottom-right-radius:4px}
+  .msg-bot{background:#1c1c20;color:#d4d4d8;border-bottom-left-radius:4px}
+  .chat-input-wrap{display:flex;gap:8px;padding:12px 0;border-top:1px solid #1c1c20;flex-shrink:0}
+  .chat-input{flex:1;padding:12px 14px;background:#1c1c20;border:1px solid #2a2a30;border-radius:12px;color:#e4e4e7;font-size:14px;outline:none;font-family:inherit}
+  .chat-send{padding:12px 18px;background:#2563eb;border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .chat-send:disabled{background:#333;cursor:default}
+  
+  /* Calendar */
+  .cal-row{display:flex;gap:3px;margin-bottom:3px}
+  .cal-dot{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;border:1px solid transparent;transition:all .15s;background:transparent}
+  .cal-dot:hover{border-color:#333}
+  
+  /* Stats grid */
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+  .stat-card{text-align:center;padding:14px}
+  .stat-val{font-size:22px;font-weight:700}
+  .stat-label{font-size:10px;color:#555;letter-spacing:.8px;margin-top:2px}
+  
+  /* Animations */
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .fade-in{animation:fadeIn .3s ease}
+  
+  /* API key modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .modal{background:#111113;border:1px solid #2a2a30;border-radius:16px;padding:24px;max-width:400px;width:100%}
+  .modal h2{font-size:16px;margin-bottom:8px}
+  .modal p{font-size:13px;color:#888;line-height:1.6;margin-bottom:16px}
+  .modal input{width:100%;padding:12px;background:#09090b;border:1px solid #2a2a30;border-radius:10px;color:#e4e4e7;font-size:13px;font-family:inherit;margin-bottom:12px;outline:none}
+  .modal input:focus{border-color:#2563eb}
+  
+  /* Safe area for notch phones */
+  @supports(padding-top:env(safe-area-inset-top)){
+    .hdr{padding-top:calc(14px + env(safe-area-inset-top))}
+    .content{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect,useRef} = React;
+
+// ─── SCHEDULE ───
+const SCH = (()=>{
+  const s = new Date(2026,3,7), days=[];
+  function gw(wk,mn,mname,foc,wd,we,tgt){
+    for(let d=0;d<7;d++){
+      const dt=new Date(s); dt.setDate(s.getDate()+days.length);
+      const isWe=dt.getDay()===0||dt.getDay()===6;
+      days.push({date:dt.toISOString().slice(0,10),week:wk,month:mn,monthName:mname,focus:foc,task:isWe?we:wd,type:isWe?"weekend":"weekday",target:tgt});
+    }
+  }
+  gw("Week 1",1,"DSA Revival","Arrays, Hashing, Two Pointers","Solve 2-3 Neetcode 150 problems (Arrays/Hashing/Two Pointers). Review optimal solutions. Note patterns in cheat sheet.","Light review: Re-read cheat sheet. Redo 1 tricky problem without solution.","15 problems by week end");
+  gw("Week 2",1,"DSA Revival","Stack, Binary Search, Linked Lists","Solve 2-3 Neetcode problems (Stack/Binary Search/Linked List). Write 1-line pattern per topic.","Open-source Janaka & DC2DFAnSMV on GitHub with README.","30 problems cumulative");
+  gw("Week 3",1,"DSA Revival","Trees, Tries, Graphs (BFS/DFS)","Solve 2-3 Neetcode problems (Trees/Tries/Graphs). Draw recursion trees. BFS vs DFS selection.","Sketch 3 graph problems from memory. Identify patterns.","45 problems cumulative");
+  gw("Week 4",1,"DSA Revival","DP (1D & 2D), Greedy, Intervals","Solve 2-3 Neetcode problems (DP/Greedy/Intervals). Focus on state transitions. Write recurrence first.","Month 1 review: Full cheat sheet. Redo 2-3 hardest. 60 done!","60 problems total");
+  gw("Week 5",2,"System Design","DDIA Ch 1-4 + URL Shortener & Pastebin","Read 20-30 pages DDIA (Ch 1-4). Watch Gaurav Sen/ByteByteGo for URL Shortener.","Design: URL Shortener + Pastebin. Req → API → Data → Deep Dive.","2 system designs");
+  gw("Week 6",2,"System Design","DDIA Ch 5-7 + Twitter Feed & Chat","Read DDIA Ch 5-7 (Replication, Partitioning). Watch Twitter Feed design.","Design: Twitter Feed + Chat System. Fan-out vs fan-in.","4 designs cumulative");
+  gw("Week 7",2,"System Design","DDIA Ch 8-10 + Rate Limiter & Notifs","Read DDIA Ch 8-10 (Distributed systems). Rate Limiter + Notification design.","Design: Rate Limiter + Notification System.","6 designs cumulative");
+  gw("Week 8",2,"System Design","Review + Web Crawler & Autocomplete","Consolidate DDIA notes. Design Web Crawler + Search Autocomplete.","Month 2 review: Re-draw 2 weakest designs. 8 done!","8 designs total");
+  gw("Week 9",3,"Portfolio + Cloud","AWS Fundamentals","AWS crash course: EC2, S3, IAM, VPC. Deploy simple app on free tier.","Deploy Spring Boot app on EC2. Security group + monitoring.","One app on AWS");
+  gw("Week 10",3,"Portfolio + Cloud","Kafka + Redis","Kafka via Docker. Producer-consumer demo. Redis caching patterns.","Kafka + Redis integration project.","Kafka + Redis demos");
+  gw("Week 11",3,"Portfolio + Cloud","Polish GitHub Repos","Architecture diagrams, docs, CI badges for Janaka & DC2DFAnSMV.","Blog post about Janaka on Medium/dev.to.","2 repos + 1 blog");
+  gw("Week 12",3,"Portfolio + Cloud","Mini End-to-End Project","Spring Boot + Kafka + Redis + Docker Compose project.","Month 3 review: All repos public. Portfolio done!","Mini-project on GitHub");
+  gw("Week 13",4,"Hard DSA + Design","Hard DP + Graph Problems","3 hard LeetCode (Google/Uber tagged). DP optimization + graph algos.","Revisit 2-3 hardest. Write approach from memory.","12-15 hard problems");
+  gw("Week 14",4,"Hard DSA + Design","Advanced Patterns","2-3/day: Monotonic stack, segment trees, union-find, topo sort.","Hard patterns cheat sheet. 1 paragraph per pattern.","10-12 more hard problems");
+  gw("Week 15",4,"Hard DSA + Design","Uber, Netflix, WhatsApp Designs","Design Uber (location+matching), Netflix (CDN), WhatsApp (E2E).","Re-draw 1 from scratch. Focus on unique challenge.","3 complex designs");
+  gw("Week 16",4,"Hard DSA + Design","Review + Gap Filling","Re-do 2 weakest designs without notes. Fill DSA gaps.","Month 4 review: 11 designs + 25+ hard problems.","All 11 designs solid");
+  gw("Week 17",5,"Behavioural + Apply","STAR Stories","Write 2 STAR stories/evening: Ownership, Impact, Depth, Collaboration, etc.","Read all 10 aloud. 2-3 min each. Trim fat.","10 STAR stories");
+  gw("Week 18",5,"Behavioural + Apply","Mock Interviews","1 mock DSA on Pramp. 1 medium LC/day. Record and review.","1 more mock (sys design or behavioural). 3 improvements.","2 mocks done");
+  gw("Week 19",5,"Behavioural + Apply","Start Applying","1 company/evening via referrals. IIT Bombay alumni. Tailor resume.","Batch: 3-5 more applications. LinkedIn follow-ups.","10-15 applications");
+  gw("Week 20",5,"Behavioural + Apply","Continue + Mocks","1 sys design mock + applying. 1 LC/day.","Check status. Follow up. 1 behavioural mock.","5+ more applications");
+  gw("Week 21",6,"Mock Sprint","Interview Simulation","1 full mock/day: DSA → Sys Design → Behavioural. 45 min. Review.","Rest. Review mistake notes. Top 3 weaknesses.","5-7 full mocks");
+  gw("Week 22",6,"Mock Sprint","Company-Specific Prep","Research targets. Tagged LC. 5 questions per company.","Top 2 targets: most common patterns.","3 company deep-dives");
+  gw("Week 23",6,"Mock Sprint","Live Interviews","Active rounds. Debrief after each.","Light review. Stay rested. Trust prep.","Interviews ongoing");
+  gw("Week 24",6,"Mock Sprint","Negotiate + Close","Compare offers. Negotiate: base, RSU, bonus, level.","Final decision. Celebrate!","Signed offer!");
+  return days;
+})();
+
+const MM=[
+  {n:1,name:"DSA Revival",color:"#E8453C",icon:"⚡"},
+  {n:2,name:"System Design",color:"#3B82F6",icon:"🏗️"},
+  {n:3,name:"Portfolio + Cloud",color:"#10B981",icon:"☁️"},
+  {n:4,name:"Hard DSA + Design",color:"#8B5CF6",icon:"🔥"},
+  {n:5,name:"Behavioural + Apply",color:"#F59E0B",icon:"🎯"},
+  {n:6,name:"Mock Sprint",color:"#EC4899",icon:"🏁"},
+];
+
+const gToday=()=>new Date().toISOString().slice(0,10);
+const fD=d=>new Date(d+"T00:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+const fDL=d=>new Date(d+"T00:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+const dN=d=>{const s=new Date(2026,3,7);return Math.floor((new Date(d)-s)/864e5)+1};
+const gM=m=>MM[(m||1)-1];
+
+// localStorage helpers
+const LS={
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+
+function App(){
+  const[tab,setTab]=useState("today");
+  const[checkins,setCheckins]=useState(()=>LS.get("pp-checkins")||{});
+  const[chatHistory,setChatHistory]=useState(()=>{const c=LS.get("pp-chat");return c&&c.date===gToday()?c.messages:[]});
+  const[chatInput,setChatInput]=useState("");
+  const[chatLoading,setChatLoading]=useState(false);
+  const[selDate,setSelDate]=useState(gToday());
+  const[reportData,setReportData]=useState(null);
+  const[reportLoading,setReportLoading]=useState(false);
+  const[apiKey,setApiKey]=useState(()=>localStorage.getItem("pp-key")||"");
+  const[showKeyModal,setShowKeyModal]=useState(false);
+  const[keyInput,setKeyInput]=useState("");
+  const chatEndRef=useRef(null);
+
+  useEffect(()=>{chatEndRef.current?.scrollIntoView({behavior:"smooth"})},[chatHistory]);
+
+  const today=gToday();
+  const todayTask=SCH.find(s=>s.date===today);
+  const selTask=SCH.find(s=>s.date===selDate);
+  const todayIdx=SCH.findIndex(s=>s.date===today);
+  const elapsed=Math.max(0,todayIdx>=0?todayIdx:0);
+  const completedCount=Object.values(checkins).filter(c=>c.done).length;
+  const meta=todayTask?gM(todayTask.month):MM[0];
+
+  let streak=0;
+  for(let i=todayIdx;i>=0;i--){if(checkins[SCH[i]?.date]?.done)streak++;else break}
+
+  const markDone=(date,done,note="")=>{
+    const next={...checkins,[date]:{done,note,time:new Date().toISOString()}};
+    setCheckins(next);LS.set("pp-checkins",next);
+  };
+
+  const saveKey=()=>{
+    localStorage.setItem("pp-key",keyInput);
+    setApiKey(keyInput);setShowKeyModal(false);
+  };
+
+  const callClaude=async(sysPrompt,msgs)=>{
+    if(!apiKey){setShowKeyModal(true);return null}
+    const resp=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:400,system:sysPrompt,messages:msgs})
+    });
+    if(!resp.ok){const e=await resp.text();throw new Error(e)}
+    const data=await resp.json();
+    return data.content?.map(b=>b.text||"").join("")||"No response.";
+  };
+
+  const sendChat=async()=>{
+    if(!chatInput.trim()||chatLoading)return;
+    if(!apiKey){setShowKeyModal(true);return}
+    const userMsg=chatInput.trim();setChatInput("");
+    const nh=[...chatHistory,{role:"user",content:userMsg}];
+    setChatHistory(nh);setChatLoading(true);
+
+    const t=todayTask||{task:"No task",focus:"Rest",week:"N/A",monthName:"N/A",target:""};
+    const recent=SCH.slice(Math.max(0,todayIdx-3),todayIdx+1).map(d=>({date:d.date,focus:d.focus,done:checkins[d.date]?.done||false,note:checkins[d.date]?.note||""}));
+    const sys=`You are Abhay's accountability coach for his 6-month SDE interview prep. Be direct, warm, concise. Casual tone.
+
+TODAY'S TASK: ${t.task}
+FOCUS: ${t.focus} | ${t.week} | ${t.monthName}
+TARGET: ${t.target}
+STREAK: ${streak} days | DAY ${dN(today)} of 168
+
+RECENT (last 3 days): ${JSON.stringify(recent)}
+
+RULES:
+1. Ask what Abhay did today (specific to task).
+2. If done: Brief congrats, ask what he learned, end with [DONE].
+3. If not done: Ask why (no judgment), suggest 15-min minimum, end with [MISSED:reason].
+4. If 3+ recent misses: Gently flag, suggest catch-up.
+5. Under 80 words. No fluff. Like a gym buddy.
+6. End every message with exactly one tag: [DONE] or [MISSED:reason] or [CHATTING]`;
+
+    try{
+      const text=await callClaude(sys,nh.map(m=>({role:m.role,content:m.content})));
+      const botMsg={role:"assistant",content:text};
+      const upd=[...nh,botMsg];setChatHistory(upd);
+      LS.set("pp-chat",{date:today,messages:upd});
+      if(text.includes("[DONE]"))markDone(today,true,userMsg);
+      else if(text.includes("[MISSED:")){const r=text.match(/\[MISSED:(.*?)\]/)?.[1]||userMsg;markDone(today,false,r)}
+    }catch(e){
+      const errMsg=e.message.includes("401")?"Invalid API key. Tap the key icon to update it.":"Connection error. Check your network.";
+      setChatHistory([...nh,{role:"assistant",content:errMsg}]);
+      if(e.message.includes("401")){localStorage.removeItem("pp-key");setApiKey("")}
+    }
+    setChatLoading(false);
+  };
+
+  const initChat=()=>{
+    if(!apiKey){setShowKeyModal(true);return}
+    if(chatHistory.length===0){
+      setChatHistory([{role:"assistant",content:`Hey Abhay! Check-in time. ${todayTask?`Today was ${todayTask.focus} day.`:""} How'd it go? Did you get your prep in?`}]);
+    }
+    setTab("chat");
+  };
+
+  const genReport=async()=>{
+    if(!apiKey){setShowKeyModal(true);return}
+    setReportLoading(true);
+    const ws=Math.max(0,todayIdx-6);
+    const wd=SCH.slice(ws,todayIdx+1).map(d=>({date:d.date,focus:d.focus,task:d.task.slice(0,60),done:checkins[d.date]?.done||false,note:checkins[d.date]?.note||"no check-in"}));
+    const dc=wd.filter(d=>d.done).length;
+    const p=`Analyze Abhay's interview prep week. Constructive, specific, brief.
+
+WEEK DATA: ${JSON.stringify(wd)}
+Completed: ${dc}/7 | Streak: ${streak}
+
+Format:
+📊 SUMMARY: (2 sentences)
+✅ WINS: (2-3 bullets)
+⚠️ GAPS: (2-3 bullets with patterns)
+📋 NEXT WEEK: (1-2 specific actions)
+💪 MOTIVATION: (1 personal sentence)`;
+    try{
+      const text=await callClaude("You are a data-driven accountability coach. Be specific and actionable.",[{role:"user",content:p}]);
+      setReportData({text,date:today,doneCount:dc,total:wd.length});
+    }catch{setReportData({text:"Error generating report. Check API key and try again.",date:today,doneCount:0,total:7})}
+    setReportLoading(false);
+  };
+
+  return(
+    <div className="container">
+      {/* API Key Modal */}
+      {showKeyModal&&(
+        <div className="modal-overlay" onClick={()=>setShowKeyModal(false)}>
+          <div className="modal" onClick={e=>e.stopPropagation()}>
+            <h2>🔑 Claude API key</h2>
+            <p>Get your key from <a href="https://console.anthropic.com/settings/keys" target="_blank" style={{color:"#2563eb"}}>console.anthropic.com</a>. It stays on your device only — never sent anywhere except Anthropic's API.</p>
+            <input type="password" placeholder="sk-ant-api03-..." value={keyInput} onChange={e=>setKeyInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&saveKey()}/>
+            <div style={{display:"flex",gap:8}}>
+              <button className="btn btn-primary" onClick={saveKey} style={{flex:1}}>Save key</button>
+              <button className="btn btn-secondary" onClick={()=>setShowKeyModal(false)} style={{flex:1}}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Header */}
+      <div className="hdr">
+        <div className="hdr-left">
+          <span style={{fontSize:18}}>⚡</span>
+          <span style={{fontSize:15,fontWeight:700}}>PIPELINE</span>
+        </div>
+        <div className="hdr-right">
+          <span style={{cursor:"pointer",fontSize:14}} onClick={()=>{setKeyInput(apiKey);setShowKeyModal(true)}} title="API key">{apiKey?"🔑":"🔒"}</span>
+          {streak>0&&<span className="streak-fire">🔥 {streak}d</span>}
+          <span>{completedCount}/{SCH.length}</span>
+        </div>
+      </div>
+
+      {/* Progress */}
+      <div className="prog-wrap">
+        <div className="prog-bar"><div className="prog-fill" style={{width:`${Math.min(100,(elapsed/SCH.length)*100)}%`,background:meta.color}}/></div>
+        <div className="prog-info"><span>Day {Math.max(1,elapsed+1)} of 168</span><span style={{color:meta.color}}>{meta.icon} M{meta.n}: {meta.name}</span></div>
+      </div>
+
+      {/* Tabs */}
+      <div className="tabs">
+        {["today","chat","calendar","report"].map(t=>(
+          <button key={t} className={`tab ${tab===t?"active":""}`} onClick={()=>t==="chat"?initChat():setTab(t)}>
+            {t==="today"?"TODAY":t==="chat"?"CHECK-IN":t==="calendar"?"CALENDAR":"REPORT"}
+          </button>
+        ))}
+      </div>
+
+      {/* Content */}
+      <div className="content">
+        {/* ═══ TODAY ═══ */}
+        {tab==="today"&&(
+          <div className="fade-in">
+            {todayTask?(
+              <>
+                <div className="card">
+                  <div style={{fontSize:11,color:meta.color,fontWeight:600,letterSpacing:.8,marginBottom:6}}>{meta.icon} MONTH {todayTask.month} • {todayTask.week.toUpperCase()}</div>
+                  <div style={{fontSize:16,fontWeight:600,marginBottom:2}}>{fDL(today)}</div>
+                  <div style={{fontSize:12,color:"#666",marginBottom:14}}>{todayTask.type==="weekend"?"🌴 Weekend":"💼 Weekday"} • {todayTask.focus}</div>
+                  <div style={{background:"#09090b",borderRadius:10,padding:14,border:"1px solid #1c1c20",marginBottom:14}}>
+                    <div style={{fontSize:10,color:"#444",letterSpacing:1.5,marginBottom:6}}>TODAY'S TASK</div>
+                    <div style={{fontSize:13.5,lineHeight:1.65,color:"#ccc"}}>{todayTask.task}</div>
+                  </div>
+                  {todayTask.target&&<div style={{fontSize:11,color:"#555",padding:"8px 10px",background:"#09090b",borderRadius:8,border:"1px solid #1c1c20",marginBottom:14}}>🎯 {todayTask.target}</div>}
+                  {checkins[today]?.done?(
+                    <div style={{display:"flex",gap:8}}>
+                      <div className="btn btn-success" style={{flex:1,textAlign:"center",cursor:"default"}}>✓ Completed today</div>
+                      <button className="btn btn-sm btn-secondary" onClick={()=>markDone(today,false)}>Undo</button>
+                    </div>
+                  ):(
+                    <div style={{display:"flex",gap:8}}>
+                      <button className="btn btn-primary" style={{flex:1}} onClick={()=>markDone(today,true,"Quick mark")}>✓ Mark complete</button>
+                      <button className="btn btn-secondary" style={{flex:1}} onClick={initChat}>💬 Check in</button>
+                    </div>
+                  )}
+                </div>
+                <div className="card">
+                  <div style={{fontSize:10,color:"#444",letterSpacing:1.5,marginBottom:10}}>COMING UP</div>
+                  {SCH.slice(todayIdx+1,todayIdx+4).map((d,i)=>(
+                    <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"8px 0",borderBottom:i<2?"1px solid #1c1c20":"none"}}>
+                      <div><div style={{fontSize:12,fontWeight:500}}>{fD(d.date)}</div><div style={{fontSize:11,color:"#555",marginTop:1}}>{d.focus}</div></div>
+                      {checkins[d.date]?.done&&<span style={{color:"#10B981",fontSize:12}}>✓</span>}
+                    </div>
+                  ))}
+                </div>
+              </>
+            ):(
+              <div className="card" style={{textAlign:"center",padding:40}}>
+                <div style={{fontSize:28,marginBottom:8}}>{today<"2026-04-07"?"🏖️":"🎉"}</div>
+                <div style={{fontSize:14,fontWeight:600}}>{today<"2026-04-07"?"Pipeline starts April 7!":"Journey complete!"}</div>
+                <div style={{fontSize:12,color:"#555",marginTop:4}}>{today<"2026-04-07"?"Enjoy the Philippines! 🇵🇭":"Celebrate your new role."}</div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ═══ CHAT ═══ */}
+        {tab==="chat"&&(
+          <div className="chat-wrap fade-in" style={{height:"calc(100vh - 180px)"}}>
+            <div className="chat-msgs">
+              {chatHistory.map((m,i)=>(
+                <div key={i} className={`msg-row ${m.role==="user"?"user":""}`}>
+                  <div className={`msg ${m.role==="user"?"msg-user":"msg-bot"}`}>{m.content.replace(/\[(DONE|MISSED:.*?|CHATTING)\]/g,"").trim()}</div>
+                </div>
+              ))}
+              {chatLoading&&<div className="msg-row"><div className="msg msg-bot" style={{color:"#666"}}>Thinking...</div></div>}
+              <div ref={chatEndRef}/>
+            </div>
+            <div className="chat-input-wrap">
+              <input className="chat-input" value={chatInput} onChange={e=>setChatInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&!e.shiftKey&&sendChat()} placeholder="How did your prep go today..."/>
+              <button className="chat-send" onClick={sendChat} disabled={chatLoading||!chatInput.trim()}>→</button>
+            </div>
+          </div>
+        )}
+
+        {/* ═══ CALENDAR ═══ */}
+        {tab==="calendar"&&(
+          <div className="fade-in">
+            <div className="card">
+              {(()=>{
+                const months={};SCH.forEach(s=>{const k=s.date.slice(0,7);if(!months[k])months[k]=[];months[k].push(s)});
+                return Object.entries(months).map(([mk,days])=>{
+                  const fd=new Date(days[0].date+"T00:00:00");
+                  const mn=fd.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+                  let sd=fd.getDay();sd=sd===0?6:sd-1;
+                  const padded=Array(sd).fill(null).concat(days);
+                  const rows=[];for(let i=0;i<padded.length;i+=7)rows.push(padded.slice(i,i+7));
+                  return(
+                    <div key={mk} style={{marginBottom:16}}>
+                      <div style={{fontSize:11,fontWeight:600,color:"#555",marginBottom:6,letterSpacing:.8}}>{mn.toUpperCase()}</div>
+                      {rows.map((row,ri)=>(
+                        <div key={ri} className="cal-row">
+                          {row.map((d,di)=>{
+                            if(!d)return <div key={di} style={{width:32,height:32}}/>;
+                            const dn=parseInt(d.date.slice(8)),done=checkins[d.date]?.done,isT=d.date===today,isS=d.date===selDate,isP=d.date<today;
+                            return(<div key={di} className="cal-dot" onClick={()=>setSelDate(d.date)} style={{background:done?"#10B981":isS?"#fff":"transparent",color:done?"#fff":isS?"#000":isP?"#333":"#666",borderColor:isT&&!isS?"#fff":"transparent",fontWeight:isT||isS?700:400}}>{dn}</div>);
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  );
+                });
+              })()}
+            </div>
+            {selTask&&(
+              <div className="card" style={{borderLeft:`3px solid ${gM(selTask.month).color}`}}>
+                <div style={{fontSize:13,fontWeight:600,marginBottom:2}}>{fDL(selDate)}</div>
+                <div style={{fontSize:11,color:"#555",marginBottom:8}}>{selTask.focus} • {selTask.week}</div>
+                <div style={{fontSize:12.5,color:"#aaa",lineHeight:1.6}}>{selTask.task}</div>
+                {checkins[selDate]&&(
+                  <div style={{marginTop:10,padding:"8px 10px",borderRadius:8,background:checkins[selDate].done?"#10B98115":"#E8453C15",border:`1px solid ${checkins[selDate].done?"#10B98133":"#E8453C33"}`}}>
+                    <span style={{fontSize:11,color:checkins[selDate].done?"#10B981":"#E8453C"}}>{checkins[selDate].done?"✓ Completed":"✗ Missed"}{checkins[selDate].note?` — ${checkins[selDate].note}`:""}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ═══ REPORT ═══ */}
+        {tab==="report"&&(
+          <div className="fade-in">
+            <div className="stats">
+              {[{l:"Streak",v:`${streak}d`,c:"#F59E0B"},{l:"Done",v:`${completedCount}`,c:"#10B981"},{l:"Rate",v:`${elapsed>0?Math.round((completedCount/Math.max(1,elapsed+1))*100):0}%`,c:"#3B82F6"}].map((s,i)=>(
+                <div key={i} className="card stat-card"><div className="stat-val" style={{color:s.c}}>{s.v}</div><div className="stat-label">{s.l.toUpperCase()}</div></div>
+              ))}
+            </div>
+            <button className="btn btn-primary" onClick={genReport} disabled={reportLoading} style={{marginBottom:12}}>{reportLoading?"Generating...":"🧠 Generate weekly report"}</button>
+            {reportData&&(
+              <div className="card fade-in">
+                <div style={{fontSize:11,color:"#666",letterSpacing:1,marginBottom:8}}>WEEKLY REPORT • {fD(reportData.date)} • {reportData.doneCount}/{reportData.total} days</div>
+                <div style={{fontSize:13.5,lineHeight:1.7,color:"#ccc",whiteSpace:"pre-wrap"}}>{reportData.text}</div>
+              </div>
+            )}
+            <div className="card">
+              <div style={{fontSize:10,color:"#444",letterSpacing:1.5,marginBottom:10}}>MONTH BREAKDOWN</div>
+              {MM.map((m,i)=>{
+                const mD=SCH.filter(s=>s.month===m.n),mDone=mD.filter(d=>checkins[d.date]?.done).length,pct=mD.length>0?Math.round((mDone/mD.length)*100):0;
+                return(
+                  <div key={i} style={{marginBottom:10}}>
+                    <div style={{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:4}}><span style={{color:m.color}}>{m.icon} M{m.n}: {m.name}</span><span style={{color:"#555"}}>{mDone}/{mD.length}</span></div>
+                    <div style={{height:4,background:"#1c1c20",borderRadius:2}}><div style={{height:"100%",width:`${pct}%`,background:m.color,borderRadius:2,transition:"width .3s"}}/></div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>,document.getElementById("root"));
+</script>
+</body>
+</html>
